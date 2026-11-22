@@ -64,6 +64,7 @@ int seed_radio(octet_t *db) {
 				.id = (uint8_t (*)[8])(&radio_ids[index * sizeof(*((radio_t *)0)->id)]),
 				.spi_device = spi_devices[index],
 				.spi_device_len = (uint8_t)strlen(spi_devices[index]),
+				.spi_speed = 2 * 1000 * 1000,
 				.gpio_device = gpio_devices[index],
 				.gpio_device_len = (uint8_t)strlen(gpio_devices[index]),
 				.gpio_int_pin = 25 + index,

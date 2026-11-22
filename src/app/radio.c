@@ -70,6 +70,7 @@ int radio_init(octet_t *db) {
 		uint8_t (*id)[8] = (uint8_t (*)[8])octet_blob_read(db->row, radio_row.id);
 		uint8_t spi_device_len = octet_uint8_read(db->row, radio_row.spi_device_len);
 		char *spi_device = octet_text_read(db->row, radio_row.spi_device);
+		uint32_t spi_speed = octet_uint32_read(db->row, radio_row.spi_speed);
 		uint8_t gpio_device_len = octet_uint8_read(db->row, radio_row.gpio_device_len);
 		char *gpio_device = octet_text_read(db->row, radio_row.gpio_device);
 		uint8_t gpio_int_pin = octet_uint8_read(db->row, radio_row.gpio_int_pin);
@@ -109,6 +110,7 @@ int radio_init(octet_t *db) {
 		memcpy(comms.radios[comms.radios_len].id, id, sizeof(*id));
 		memcpy(comms.radios[comms.radios_len].spi_device, spi_device, spi_device_len);
 		comms.radios[comms.radios_len].spi_device_len = spi_device_len;
+		comms.radios[comms.radios_len].spi_speed = spi_speed;
 		memcpy(comms.radios[comms.radios_len].gpio_device, gpio_device, gpio_device_len);
 		comms.radios[comms.radios_len].gpio_device_len = gpio_device_len;
 		comms.radios[comms.radios_len].gpio_int_pin = gpio_int_pin;
@@ -198,7 +200,7 @@ int radio_init(octet_t *db) {
 	for (uint8_t index = 0; index < comms.radios_len; index++) {
 		char spi_device[64];
 		sprintf(spi_device, "%.*s", (int)comms.radios[index].spi_device_len, comms.radios[index].spi_device);
-		if ((comms.workers[index].arg.spi_fd = spi_init(spi_device, 0, 8 * 1000 * 1000, 8)) == -1) {
+		if ((comms.workers[index].arg.spi_fd = spi_init(spi_device, 0, comms.radios[index].spi_speed, 8)) == -1) {
 			return -1;
 		}
 		char gpio_device[64];

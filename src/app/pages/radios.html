@@ -63,6 +63,18 @@
 								<icon-chevron-down ref="./src/app/components/icon-chevron-down.html" class="hidden h-3 w-3" />
 							</th>
 							<th
+								id="spi-speed"
+								class="pt-2 sm:pt-3 lg:pt-4 pr-2 sm:pr-3 lg:pr-4 pb-2 sm:pb-3 lg:pb-4 text-start text-base font-normal cursor-pointer"
+								onclick="
+									paintSorting('spiSpeed');
+									loadRadios();
+								"
+							>
+								Spi speed
+								<icon-chevron-up ref="./src/app/components/icon-chevron-up.html" class="hidden h-3 w-3" />
+								<icon-chevron-down ref="./src/app/components/icon-chevron-down.html" class="hidden h-3 w-3" />
+							</th>
+							<th
 								id="gpio-device"
 								class="pt-2 sm:pt-3 lg:pt-4 pr-2 sm:pr-3 lg:pr-4 pb-2 sm:pb-3 lg:pb-4 text-start text-base font-normal cursor-pointer"
 								onclick="
@@ -210,6 +222,89 @@
 									onblur="createForm.setTouched('spiDevice', true)"
 								/>
 								<p id="create-spi-device-validation" class="m-0 mt-2 hidden text-red-600 dark:text-red-400"></p>
+							</div>
+							<div class="w-full flex flex-col items-start">
+								<label for="create-spi-speeds" class="mb-2 text-base font-normal">Spi speed</label>
+								<div id="create-spi-speeds" class="w-full flex flex-row gap-2 overflow-x-auto scrollbar-none">
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 8000000);
+											createForm.setValue('spiSpeed', 8000000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										8000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 4000000);
+											createForm.setValue('spiSpeed', 4000000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										4000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 2000000);
+											createForm.setValue('spiSpeed', 2000000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										2000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 1000000);
+											createForm.setValue('spiSpeed', 1000000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										1000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 500000);
+											createForm.setValue('spiSpeed', 500000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										500000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 250000);
+											createForm.setValue('spiSpeed', 250000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										250000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('create-spi-speeds'), 125000);
+											createForm.setValue('spiSpeed', 125000);
+											createForm.setTouched('spiSpeed', true);
+										"
+									>
+										125000
+									</button>
+								</div>
+								<p id="create-spi-speed-validation" class="m-0 mt-2 hidden text-red-600 dark:text-red-400"></p>
 							</div>
 							<div class="w-full flex flex-col items-start">
 								<label for="create-gpio-device" class="mb-2 text-base font-normal">Gpio device</label>
@@ -876,6 +971,89 @@
 									onblur="updateForm.setTouched('spiDevice', true)"
 								/>
 								<p id="update-spi-device-validation" class="m-0 mt-2 hidden text-red-600 dark:text-red-400"></p>
+							</div>
+							<div class="w-full flex flex-col items-start">
+								<label for="update-spi-speeds" class="mb-2 text-base font-normal">Spi speed</label>
+								<div id="update-spi-speeds" class="w-full flex flex-row gap-2 overflow-x-auto scrollbar-none">
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 8000000);
+											updateForm.setValue('spiSpeed', 8000000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										8000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 4000000);
+											updateForm.setValue('spiSpeed', 4000000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										4000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 2000000);
+											updateForm.setValue('spiSpeed', 2000000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										2000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 1000000);
+											updateForm.setValue('spiSpeed', 1000000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										1000000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 500000);
+											updateForm.setValue('spiSpeed', 500000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										500000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 250000);
+											updateForm.setValue('spiSpeed', 250000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										250000
+									</button>
+									<button
+										type="button"
+										class="h-8 text-base font-normal pt-1 pr-4 pb-1 pl-4 border-0 text-black dark:text-white background-neutral-200 dark:background-neutral-800 outline-none cursor-pointer"
+										onclick="
+											highlightSpiSpeed(document.getElementById('update-spi-speeds'), 125000);
+											updateForm.setValue('spiSpeed', 125000);
+											updateForm.setTouched('spiSpeed', true);
+										"
+									>
+										125000
+									</button>
+								</div>
+								<p id="update-spi-speed-validation" class="m-0 mt-2 hidden text-red-600 dark:text-red-400"></p>
 							</div>
 							<div class="w-full flex flex-col items-start">
 								<label for="update-gpio-device" class="mb-2 text-base font-normal">Gpio device</label>
@@ -1558,6 +1736,7 @@
 		const columns = {
 			id: document.getElementById('id'),
 			spiDevice: document.getElementById('spi-device'),
+			spiSpeed: document.getElementById('spi-speed'),
 			gpioDevice: document.getElementById('gpio-device'),
 			frequency: document.getElementById('frequency'),
 			bandwidth: document.getElementById('bandwidth'),
@@ -1598,26 +1777,27 @@
 			array(element.children.length).forEach((ind) => {
 				loading(element.children[ind].children[0].children[0], ['w-10', 'h-4'], [], '');
 				loading(element.children[ind].children[1].children[0], ['w-32', 'h-4'], [], '');
-				loading(element.children[ind].children[2].children[0], ['w-32', 'h-4'], [], '');
-				loading(element.children[ind].children[3].children[0], ['w-24', 'h-4'], [], '');
-				loading(element.children[ind].children[4].children[0], ['w-16', 'h-4'], [], '');
-				fade(element.children[ind].children[5].children[0]);
-				loading(element.children[ind].children[5].children[0], ['w-5', 'h-4'], [], '');
+				loading(element.children[ind].children[2].children[0], ['w-20', 'h-4'], [], '');
+				loading(element.children[ind].children[3].children[0], ['w-32', 'h-4'], [], '');
+				loading(element.children[ind].children[4].children[0], ['w-24', 'h-4'], [], '');
+				loading(element.children[ind].children[5].children[0], ['w-16', 'h-4'], [], '');
 				fade(element.children[ind].children[6].children[0]);
-				loading(element.children[ind].children[6].children[0], ['w-3', 'h-4'], [], '');
+				loading(element.children[ind].children[6].children[0], ['w-5', 'h-4'], [], '');
 				fade(element.children[ind].children[7].children[0]);
-				loading(element.children[ind].children[7].children[0], ['w-5', 'h-4'], [], '');
+				loading(element.children[ind].children[7].children[0], ['w-3', 'h-4'], [], '');
 				fade(element.children[ind].children[8].children[0]);
 				loading(element.children[ind].children[8].children[0], ['w-5', 'h-4'], [], '');
+				fade(element.children[ind].children[9].children[0]);
 				loading(element.children[ind].children[9].children[0], ['w-5', 'h-4'], [], '');
-				fade(element.children[ind].children[10].children[0]);
-				loading(element.children[ind].children[10].children[0], ['w-8', 'h-4'], [], '');
-				element.children[ind].children[11].children[0].children[0].classList.remove('cursor-pointer');
-				element.children[ind].children[11].children[0].children[0].classList.add('opacity-50', 'cursor-not-allowed');
-				element.children[ind].children[11].children[0].children[0].onclick = null;
-				element.children[ind].children[11].children[0].children[1].classList.remove('cursor-pointer');
-				element.children[ind].children[11].children[0].children[1].classList.add('opacity-50', 'cursor-not-allowed');
-				element.children[ind].children[11].children[0].children[1].onclick = null;
+				loading(element.children[ind].children[10].children[0], ['w-5', 'h-4'], [], '');
+				fade(element.children[ind].children[11].children[0]);
+				loading(element.children[ind].children[11].children[0], ['w-8', 'h-4'], [], '');
+				element.children[ind].children[12].children[0].children[0].classList.remove('cursor-pointer');
+				element.children[ind].children[12].children[0].children[0].classList.add('opacity-50', 'cursor-not-allowed');
+				element.children[ind].children[12].children[0].children[0].onclick = null;
+				element.children[ind].children[12].children[0].children[1].classList.remove('cursor-pointer');
+				element.children[ind].children[12].children[0].children[1].classList.add('opacity-50', 'cursor-not-allowed');
+				element.children[ind].children[12].children[0].children[1].onclick = null;
 			});
 		};
 		const paintRadios = (element, data) => {
@@ -1632,31 +1812,32 @@
 				if (data[ind]) {
 					paint(element.children[ind].children[0].children[0], [], ['w-10', 'h-4'], data[ind].id.substring(0, 4));
 					paint(element.children[ind].children[1].children[0], [], ['w-32', 'h-4'], data[ind].spiDevice);
-					paint(element.children[ind].children[2].children[0], [], ['w-32', 'h-4'], data[ind].gpioDevice);
-					paint(element.children[ind].children[3].children[0], [], ['w-24', 'h-4'], data[ind].frequency);
-					paint(element.children[ind].children[4].children[0], [], ['w-16', 'h-4'], data[ind].bandwidth);
-					paint(element.children[ind].children[5].children[0], [], ['w-5', 'h-4'], data[ind].spreadingFactor);
-					fade(element.children[ind].children[5].children[0]);
-					colorSf(element.children[ind].children[5].children[0], data[ind].spreadingFactor);
-					paint(element.children[ind].children[6].children[0], [], ['w-3', 'h-4'], data[ind].codingRate);
+					paint(element.children[ind].children[2].children[0], [], ['w-20', 'h-4'], data[ind].spiSpeed);
+					paint(element.children[ind].children[3].children[0], [], ['w-32', 'h-4'], data[ind].gpioDevice);
+					paint(element.children[ind].children[4].children[0], [], ['w-24', 'h-4'], data[ind].frequency);
+					paint(element.children[ind].children[5].children[0], [], ['w-16', 'h-4'], data[ind].bandwidth);
+					paint(element.children[ind].children[6].children[0], [], ['w-5', 'h-4'], data[ind].spreadingFactor);
 					fade(element.children[ind].children[6].children[0]);
-					colorCr(element.children[ind].children[6].children[0], data[ind].codingRate);
-					paint(element.children[ind].children[7].children[0], [], ['w-5', 'h-4'], data[ind].txPower);
+					colorSf(element.children[ind].children[6].children[0], data[ind].spreadingFactor);
+					paint(element.children[ind].children[7].children[0], [], ['w-3', 'h-4'], data[ind].codingRate);
 					fade(element.children[ind].children[7].children[0]);
-					colorTxPower(element.children[ind].children[7].children[0], data[ind].txPower);
-					paint(element.children[ind].children[8].children[0], [], ['w-5', 'h-4'], data[ind].preambleLen);
+					colorCr(element.children[ind].children[7].children[0], data[ind].codingRate);
+					paint(element.children[ind].children[8].children[0], [], ['w-5', 'h-4'], data[ind].txPower);
 					fade(element.children[ind].children[8].children[0]);
-					colorPreambleLen(element.children[ind].children[8].children[0], data[ind].preambleLen);
-					paint(element.children[ind].children[9].children[0], [], ['w-5', 'h-4'], data[ind].syncWord);
-					paint(element.children[ind].children[10].children[0], [], ['w-8', 'h-4'], data[ind].checksum);
-					fade(element.children[ind].children[10].children[0]);
-					colorChecksum(element.children[ind].children[10].children[0], data[ind].checksum);
-					element.children[ind].children[11].children[0].children[0].classList.remove('opacity-50', 'cursor-not-allowed');
-					element.children[ind].children[11].children[0].children[0].classList.add('cursor-pointer');
-					element.children[ind].children[11].children[0].children[0].onclick = () => openUpdateDialog(data[ind]);
-					element.children[ind].children[11].children[0].children[1].classList.remove('opacity-50', 'cursor-not-allowed');
-					element.children[ind].children[11].children[0].children[1].classList.add('cursor-pointer');
-					element.children[ind].children[11].children[0].children[1].onclick = () => openDeleteDialog(data[ind]);
+					colorTxPower(element.children[ind].children[8].children[0], data[ind].txPower);
+					paint(element.children[ind].children[9].children[0], [], ['w-5', 'h-4'], data[ind].preambleLen);
+					fade(element.children[ind].children[9].children[0]);
+					colorPreambleLen(element.children[ind].children[9].children[0], data[ind].preambleLen);
+					paint(element.children[ind].children[10].children[0], [], ['w-5', 'h-4'], data[ind].syncWord);
+					paint(element.children[ind].children[11].children[0], [], ['w-8', 'h-4'], data[ind].checksum);
+					fade(element.children[ind].children[11].children[0]);
+					colorChecksum(element.children[ind].children[11].children[0], data[ind].checksum);
+					element.children[ind].children[12].children[0].children[0].classList.remove('opacity-50', 'cursor-not-allowed');
+					element.children[ind].children[12].children[0].children[0].classList.add('cursor-pointer');
+					element.children[ind].children[12].children[0].children[0].onclick = () => openUpdateDialog(data[ind]);
+					element.children[ind].children[12].children[0].children[1].classList.remove('opacity-50', 'cursor-not-allowed');
+					element.children[ind].children[12].children[0].children[1].classList.add('cursor-pointer');
+					element.children[ind].children[12].children[0].children[1].onclick = () => openDeleteDialog(data[ind]);
 				}
 			});
 		};
@@ -1670,26 +1851,27 @@
 			array(element.children.length).forEach((ind) => {
 				error(element.children[ind].children[0].children[0], ['w-10', 'h-4'], [], '');
 				error(element.children[ind].children[1].children[0], ['w-32', 'h-4'], [], '');
-				error(element.children[ind].children[2].children[0], ['w-32', 'h-4'], [], '');
-				error(element.children[ind].children[3].children[0], ['w-24', 'h-4'], [], '');
-				error(element.children[ind].children[4].children[0], ['w-16', 'h-4'], [], '');
-				fade(element.children[ind].children[5].children[0]);
-				error(element.children[ind].children[5].children[0], ['w-5', 'h-4'], [], '');
+				error(element.children[ind].children[2].children[0], ['w-20', 'h-4'], [], '');
+				error(element.children[ind].children[3].children[0], ['w-32', 'h-4'], [], '');
+				error(element.children[ind].children[4].children[0], ['w-24', 'h-4'], [], '');
+				error(element.children[ind].children[5].children[0], ['w-16', 'h-4'], [], '');
 				fade(element.children[ind].children[6].children[0]);
-				error(element.children[ind].children[6].children[0], ['w-3', 'h-4'], [], '');
+				error(element.children[ind].children[6].children[0], ['w-5', 'h-4'], [], '');
 				fade(element.children[ind].children[7].children[0]);
-				error(element.children[ind].children[7].children[0], ['w-5', 'h-4'], [], '');
+				error(element.children[ind].children[7].children[0], ['w-3', 'h-4'], [], '');
 				fade(element.children[ind].children[8].children[0]);
 				error(element.children[ind].children[8].children[0], ['w-5', 'h-4'], [], '');
+				fade(element.children[ind].children[9].children[0]);
 				error(element.children[ind].children[9].children[0], ['w-5', 'h-4'], [], '');
-				fade(element.children[ind].children[10].children[0]);
-				error(element.children[ind].children[10].children[0], ['w-8', 'h-4'], [], '');
-				element.children[ind].children[11].children[0].children[0].classList.remove('cursor-pointer');
-				element.children[ind].children[11].children[0].children[0].classList.add('opacity-50', 'cursor-not-allowed');
-				element.children[ind].children[11].children[0].children[0].onclick = null;
-				element.children[ind].children[11].children[0].children[1].classList.remove('cursor-pointer');
-				element.children[ind].children[11].children[0].children[1].classList.add('opacity-50', 'cursor-not-allowed');
-				element.children[ind].children[11].children[0].children[1].onclick = null;
+				error(element.children[ind].children[10].children[0], ['w-5', 'h-4'], [], '');
+				fade(element.children[ind].children[11].children[0]);
+				error(element.children[ind].children[11].children[0], ['w-8', 'h-4'], [], '');
+				element.children[ind].children[12].children[0].children[0].classList.remove('cursor-pointer');
+				element.children[ind].children[12].children[0].children[0].classList.add('opacity-50', 'cursor-not-allowed');
+				element.children[ind].children[12].children[0].children[0].onclick = null;
+				element.children[ind].children[12].children[0].children[1].classList.remove('cursor-pointer');
+				element.children[ind].children[12].children[0].children[1].classList.add('opacity-50', 'cursor-not-allowed');
+				element.children[ind].children[12].children[0].children[1].onclick = null;
 			});
 		};
 		const parseRadios = async (response) => {
@@ -1700,6 +1882,7 @@
 				const radio = {
 					id: null,
 					spiDevice: null,
+					spiSpeed: null,
 					gpioDevice: null,
 					gpioIntPin: null,
 					gpioResetPin: null,
@@ -1714,6 +1897,7 @@
 				};
 				radio.id = binary.uuid();
 				radio.spiDevice = binary.string();
+				radio.spiSpeed = binary.uint(32);
 				radio.gpioDevice = binary.string();
 				radio.gpioIntPin = binary.uint(8);
 				radio.gpioResetPin = binary.uint(8);
@@ -1740,6 +1924,42 @@
 			(context) => window.requestAnimationFrame(() => paintRadios(context.element, context.data)),
 			(context) => window.requestAnimationFrame(() => errorRadios(context.element)),
 		);
+		const highlightSpiSpeed = (element, spiSpeed) => {
+			array(element.children.length).forEach((ind) => {
+				fade(element.children[ind]);
+				element.children[ind].classList.add('text-black', 'dark:text-white', 'background-neutral-200', 'dark:background-neutral-800');
+			});
+			switch (spiSpeed) {
+				case 8000000:
+					fade(element.children[0]);
+					element.children[0].classList.add('text-green-600', 'dark:text-green-400', 'background-green-100', 'dark:background-green-900');
+					break;
+				case 4000000:
+					fade(element.children[1]);
+					element.children[1].classList.add('text-emerald-600', 'dark:text-emerald-400', 'background-emerald-100', 'dark:background-emerald-900');
+					break;
+				case 2000000:
+					fade(element.children[2]);
+					element.children[2].classList.add('text-teal-600', 'dark:text-teal-400', 'background-teal-100', 'dark:background-teal-900');
+					break;
+				case 1000000:
+					fade(element.children[3]);
+					element.children[3].classList.add('text-cyan-600', 'dark:text-cyan-400', 'background-cyan-100', 'dark:background-cyan-900');
+					break;
+				case 500000:
+					fade(element.children[4]);
+					element.children[4].classList.add('text-sky-600', 'dark:text-sky-400', 'background-sky-100', 'dark:background-sky-900');
+					break;
+				case 250000:
+					fade(element.children[5]);
+					element.children[5].classList.add('text-blue-600', 'dark:text-blue-400', 'background-blue-100', 'dark:background-blue-900');
+					break;
+				case 125000:
+					fade(element.children[6]);
+					element.children[6].classList.add('text-indigo-600', 'dark:text-indigo-400', 'background-indigo-100', 'dark:background-indigo-900');
+					break;
+			}
+		};
 		const highlightBandwidth = (element, bandwidth) => {
 			array(element.children.length).forEach((ind) => {
 				fade(element.children[ind]);
@@ -1939,6 +2159,7 @@
 		let radio = null;
 		const openCreateDialog = () => {
 			document.getElementById('create-spi-device').value = '';
+			highlightSpiSpeed(document.getElementById('create-spi-speeds'), null);
 			document.getElementById('create-gpio-device').value = '';
 			document.getElementById('create-gpio-int-pin').value = '';
 			document.getElementById('create-gpio-reset-pin').value = '';
@@ -1966,6 +2187,8 @@
 			updateForm.setValue('id', radio.id);
 			updateForm.setValue('spiDevice', `${radio.spiDevice}`);
 			document.getElementById('update-spi-device').value = radio.spiDevice;
+			updateForm.setValue('spiSpeed', radio.spiSpeed);
+			highlightSpiSpeed(document.getElementById('update-spi-speeds'), radio.spiSpeed);
 			updateForm.setValue('gpioDevice', `${radio.gpioDevice}`);
 			document.getElementById('update-gpio-device').value = radio.gpioDevice;
 			updateForm.setValue('gpioIntPin', `${radio.gpioIntPin}`);
@@ -2007,6 +2230,7 @@
 			{
 				button: document.getElementById('create-button'),
 				spiDevice: document.getElementById('create-spi-device-validation'),
+				spiSpeed: document.getElementById('create-spi-speed-validation'),
 				gpioDevice: document.getElementById('create-gpio-device-validation'),
 				gpioIntPin: document.getElementById('create-gpio-int-pin-validation'),
 				gpioResetPin: document.getElementById('create-gpio-reset-pin-validation'),
@@ -2025,6 +2249,11 @@
 					if (value.length < 8) return 'spi device must be at least 8 characters';
 					if (value.length > 32) return 'spi device must be at most 32 characters';
 					if (!value.match(/^[/a-z0-9.]+$/)) return 'spi device must be a valid unix path';
+				},
+				spiSpeed: (value) => {
+					if (!value) return 'spi speed is required';
+					if (value < 25000) return 'spi speed must be min 25000';
+					if (value > 8000000) return 'spi speed must be max 8000000';
 				},
 				gpioDevice: (value) => {
 					if (!value) return 'gpio device is required';
@@ -2086,8 +2315,10 @@
 				},
 			},
 			async (values) => {
+				const speed = new DataView(new Uint8Array(4).buffer);
 				const bytes = new Uint8Array(16);
 				const view = new DataView(bytes.buffer);
+				speed.setUint32(0, values.spiSpeed);
 				view.setUint8(0, +values.gpioIntPin);
 				view.setUint8(1, +values.gpioResetPin);
 				view.setUint32(2, +values.frequency);
@@ -2098,7 +2329,7 @@
 				view.setUint8(13, values.preambleLen);
 				view.setUint8(14, parseInt(values.syncWord, 16));
 				view.setUint8(15, values.checksum);
-				const data = new Blob([values.spiDevice, '\0', values.gpioDevice, '\0', view]);
+				const data = new Blob([values.spiDevice, '\0', speed, values.gpioDevice, '\0', view]);
 				try {
 					await fetcher('post', '/api/radio', data, { headers: { 'content-type': 'application/octet-stream' } });
 					notification('success', 'Successfully created radio');
@@ -2128,6 +2359,7 @@
 			{
 				button: document.getElementById('update-button'),
 				spiDevice: document.getElementById('update-spi-device-validation'),
+				spiSpeed: document.getElementById('update-spi-speed-validation'),
 				gpioDevice: document.getElementById('update-gpio-device-validation'),
 				gpioIntPin: document.getElementById('update-gpio-int-pin-validation'),
 				gpioResetPin: document.getElementById('update-gpio-reset-pin-validation'),
@@ -2151,6 +2383,11 @@
 					if (value.length < 8) return 'spi device must be at least 8 characters';
 					if (value.length > 32) return 'spi device must be at most 32 characters';
 					if (!value.match(/^[/a-z0-9.]+$/)) return 'spi device must be a valid unix path';
+				},
+				spiSpeed: (value) => {
+					if (!value) return 'spi speed is required';
+					if (value < 25000) return 'spi speed must be min 25000';
+					if (value > 8000000) return 'spi speed must be max 8000000';
 				},
 				gpioDevice: (value) => {
 					if (!value) return 'gpio device is required';
@@ -2212,8 +2449,10 @@
 				},
 			},
 			async (values) => {
+				const speed = new DataView(new Uint8Array(4).buffer);
 				const bytes = new Uint8Array(16);
 				const view = new DataView(bytes.buffer);
+				speed.setUint32(0, values.spiSpeed);
 				view.setUint8(0, +values.gpioIntPin);
 				view.setUint8(1, +values.gpioResetPin);
 				view.setUint32(2, +values.frequency);
@@ -2224,7 +2463,7 @@
 				view.setUint8(13, values.preambleLen);
 				view.setUint8(14, parseInt(values.syncWord, 16));
 				view.setUint8(15, values.checksum);
-				const data = new Blob([values.spiDevice, '\0', values.gpioDevice, '\0', view]);
+				const data = new Blob([values.spiDevice, '\0', speed, values.gpioDevice, '\0', view]);
 				try {
 					await fetcher('patch', `/api/radio/${values.id}`, data, { headers: { 'content-type': 'application/octet-stream' } });
 					notification('success', `Successfully updated radio ${values.id.substring(0, 4)}`);

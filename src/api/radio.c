@@ -18,19 +18,20 @@ const radio_row_t radio_row = {
 		.id = 0,
 		.spi_device_len = 8,
 		.spi_device = 9,
-		.gpio_device_len = 41,
-		.gpio_device = 42,
-		.gpio_int_pin = 74,
-		.gpio_reset_pin = 75,
-		.frequency = 76,
-		.bandwidth = 80,
-		.spreading_factor = 84,
-		.coding_rate = 85,
-		.tx_power = 86,
-		.preamble_len = 87,
-		.sync_word = 88,
-		.checksum = 89,
-		.size = 90,
+		.spi_speed = 41,
+		.gpio_device_len = 45,
+		.gpio_device = 46,
+		.gpio_int_pin = 78,
+		.gpio_reset_pin = 79,
+		.frequency = 80,
+		.bandwidth = 84,
+		.spreading_factor = 88,
+		.coding_rate = 89,
+		.tx_power = 90,
+		.preamble_len = 91,
+		.sync_word = 92,
+		.checksum = 93,
+		.size = 94,
 };
 
 int radio_rowcmp(uint8_t *alpha, uint8_t *bravo, radio_query_t *query) {
@@ -51,6 +52,16 @@ int radio_rowcmp(uint8_t *alpha, uint8_t *bravo, radio_query_t *query) {
 		char *spi_device_bravo = octet_text_read(bravo, radio_row.spi_device);
 		int result = memcmp(spi_device_alpha, spi_device_bravo,
 												spi_device_len_alpha < spi_device_len_bravo ? spi_device_len_alpha : spi_device_len_bravo);
+		if (query->sort_len == 4 && memcmp(query->sort, "desc", query->sort_len) == 0) {
+			result = -result;
+		}
+		return result;
+	}
+
+	if (query->order_len == 8 && memcmp(query->order, "spiSpeed", query->order_len) == 0) {
+		uint32_t spi_speed_alpha = octet_uint32_read(alpha, radio_row.spi_speed);
+		uint32_t spi_speed_bravo = octet_uint32_read(bravo, radio_row.spi_speed);
+		int result = (spi_speed_alpha > spi_speed_bravo) - (spi_speed_alpha < spi_speed_bravo);
 		if (query->sort_len == 4 && memcmp(query->sort, "desc", query->sort_len) == 0) {
 			result = -result;
 		}
@@ -212,6 +223,7 @@ uint16_t radio_select(octet_t *db, radio_query_t *query, response_t *response, u
 		uint8_t (*id)[8] = (uint8_t (*)[8])octet_blob_read(&db->table[index], radio_row.id);
 		uint8_t spi_device_len = octet_uint8_read(&db->table[index], radio_row.spi_device_len);
 		char *spi_device = octet_text_read(&db->table[index], radio_row.spi_device);
+		uint32_t spi_speed = octet_uint32_read(&db->table[index], radio_row.spi_speed);
 		uint8_t gpio_device_len = octet_uint8_read(&db->table[index], radio_row.gpio_device_len);
 		char *gpio_device = octet_text_read(&db->table[index], radio_row.gpio_device);
 		uint8_t gpio_int_pin = octet_uint8_read(&db->table[index], radio_row.gpio_int_pin);
@@ -227,6 +239,7 @@ uint16_t radio_select(octet_t *db, radio_query_t *query, response_t *response, u
 		body_write(response, id, sizeof(*id));
 		body_write(response, spi_device, spi_device_len);
 		body_write(response, (char[]){0x00}, sizeof(char));
+		body_write(response, (uint32_t[]){hton32(spi_speed)}, sizeof(spi_speed));
 		body_write(response, gpio_device, gpio_device_len);
 		body_write(response, (char[]){0x00}, sizeof(char));
 		body_write(response, &gpio_int_pin, sizeof(gpio_int_pin));
@@ -268,6 +281,13 @@ int radio_parse(radio_t *radio, request_t *request) {
 		debug("found spi device with %hhu bytes\n", radio->spi_device_len);
 		return -1;
 	}
+
+	if (request->body.len < request->body.pos + sizeof(radio->spi_speed)) {
+		debug("missing spi speed on radio\n");
+		return -1;
+	}
+	memcpy(&radio->spi_speed, body_read(request, sizeof(radio->spi_speed)), sizeof(radio->spi_speed));
+	radio->spi_speed = ntoh32(radio->spi_speed);
 
 	radio->gpio_device_len = 0;
 	const uint8_t gpio_device_index = (uint8_t)request->body.pos;
@@ -356,6 +376,11 @@ int radio_parse(radio_t *radio, request_t *request) {
 }
 
 int radio_validate(radio_t *radio) {
+	if (radio->spi_speed < 25 * 1000 || radio->spi_speed > 8 * 1000 * 1000) {
+		debug("invalid spi speed %u on radio\n", radio->spi_speed);
+		return -1;
+	}
+
 	if (radio->gpio_int_pin < 3 || radio->gpio_int_pin > 40) {
 		debug("invalid gpio int pin %hhu on radio\n", radio->gpio_int_pin);
 		return -1;
@@ -442,6 +467,7 @@ uint16_t radio_insert(octet_t *db, radio_t *radio) {
 	octet_blob_write(db->row, radio_row.id, (uint8_t *)radio->id, sizeof(*radio->id));
 	octet_uint8_write(db->row, radio_row.spi_device_len, radio->spi_device_len);
 	octet_text_write(db->row, radio_row.spi_device, radio->spi_device, radio->spi_device_len);
+	octet_uint32_write(db->row, radio_row.spi_speed, radio->spi_speed);
 	octet_uint8_write(db->row, radio_row.gpio_device_len, radio->gpio_device_len);
 	octet_text_write(db->row, radio_row.gpio_device, radio->gpio_device, radio->gpio_device_len);
 	octet_uint8_write(db->row, radio_row.gpio_int_pin, radio->gpio_int_pin);
@@ -500,6 +526,7 @@ uint16_t radio_update(octet_t *db, radio_t *radio) {
 		if (memcmp(id, radio->id, sizeof(*radio->id)) == 0) {
 			octet_uint8_write(db->row, radio_row.spi_device_len, radio->spi_device_len);
 			octet_text_write(db->row, radio_row.spi_device, (char *)radio->spi_device, radio->spi_device_len);
+			octet_uint32_write(db->row, radio_row.spi_speed, radio->spi_speed);
 			octet_uint8_write(db->row, radio_row.gpio_device_len, radio->gpio_device_len);
 			octet_text_write(db->row, radio_row.gpio_device, (char *)radio->gpio_device, radio->gpio_device_len);
 			octet_uint8_write(db->row, radio_row.gpio_int_pin, radio->gpio_int_pin);

@@ -10,6 +10,7 @@ typedef struct radio_t {
 	uint8_t (*id)[8];
 	char *spi_device;
 	uint8_t spi_device_len;
+	uint32_t spi_speed;
 	char *gpio_device;
 	uint8_t gpio_device_len;
 	uint8_t gpio_int_pin;
@@ -37,6 +38,7 @@ typedef struct radio_row_t {
 	uint8_t id;
 	uint8_t spi_device_len;
 	uint8_t spi_device;
+	uint8_t spi_speed;
 	uint8_t gpio_device_len;
 	uint8_t gpio_device;
 	uint8_t gpio_int_pin;
