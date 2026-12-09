@@ -21,11 +21,12 @@ const uplink_row_t uplink_row = {
 		.spreading_factor = 273,
 		.coding_rate = 274,
 		.checksum = 275,
-		.tx_power = 276,
-		.preamble_len = 277,
-		.received_at = 278,
-		.device_id = 286,
-		.size = 294,
+		.integrity = 276,
+		.tx_power = 277,
+		.preamble_len = 278,
+		.received_at = 279,
+		.device_id = 287,
+		.size = 295,
 };
 
 uint16_t uplink_select_one(octet_t *db, uplink_t *uplink, uint16_t *head) {
@@ -63,6 +64,7 @@ uint16_t uplink_select_one(octet_t *db, uplink_t *uplink, uint16_t *head) {
 	uplink->spreading_factor = octet_uint8_read(db->row, uplink_row.spreading_factor);
 	uplink->coding_rate = octet_uint8_read(db->row, uplink_row.coding_rate);
 	uplink->checksum = octet_bool_read(db->row, uplink_row.checksum);
+	uplink->integrity = octet_bool_read(db->row, uplink_row.integrity);
 	uplink->tx_power = octet_uint8_read(db->row, uplink_row.tx_power);
 	uplink->preamble_len = octet_uint8_read(db->row, uplink_row.preamble_len);
 	uplink->received_at = (time_t)octet_uint64_read(db->row, uplink_row.received_at);
@@ -105,6 +107,7 @@ uint16_t uplink_insert(octet_t *db, uplink_t *uplink, uint16_t *tail) {
 	octet_uint8_write(db->row, uplink_row.spreading_factor, uplink->spreading_factor);
 	octet_uint8_write(db->row, uplink_row.coding_rate, uplink->coding_rate);
 	octet_bool_write(db->row, uplink_row.checksum, uplink->checksum);
+	octet_bool_write(db->row, uplink_row.integrity, uplink->integrity);
 	octet_uint8_write(db->row, uplink_row.tx_power, uplink->tx_power);
 	octet_uint8_write(db->row, uplink_row.preamble_len, uplink->preamble_len);
 	octet_uint64_write(db->row, uplink_row.received_at, (uint64_t)uplink->received_at);

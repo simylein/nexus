@@ -394,6 +394,7 @@ void *radio_thread(void *args) {
 		uplink.spreading_factor = arg->radio->spreading_factor;
 		uplink.coding_rate = arg->radio->coding_rate;
 		uplink.checksum = arg->radio->checksum;
+		uplink.integrity = mic_fail == false;
 		uplink.tx_power = ((rx_data[4] >> 4) & 0x0f) + 2;
 		uplink.preamble_len = (rx_data[4] & 0x0f) + 6;
 		uplink.received_at = received_at;
