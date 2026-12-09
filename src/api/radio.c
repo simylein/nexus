@@ -58,16 +58,6 @@ int radio_rowcmp(uint8_t *alpha, uint8_t *bravo, radio_query_t *query) {
 		return result;
 	}
 
-	if (query->order_len == 8 && memcmp(query->order, "spiSpeed", query->order_len) == 0) {
-		uint32_t spi_speed_alpha = octet_uint32_read(alpha, radio_row.spi_speed);
-		uint32_t spi_speed_bravo = octet_uint32_read(bravo, radio_row.spi_speed);
-		int result = (spi_speed_alpha > spi_speed_bravo) - (spi_speed_alpha < spi_speed_bravo);
-		if (query->sort_len == 4 && memcmp(query->sort, "desc", query->sort_len) == 0) {
-			result = -result;
-		}
-		return result;
-	}
-
 	if (query->order_len == 10 && memcmp(query->order, "gpioDevice", query->order_len) == 0) {
 		uint8_t gpio_device_len_alpha = octet_uint8_read(alpha, radio_row.gpio_device_len);
 		char *gpio_device_alpha = octet_text_read(alpha, radio_row.gpio_device);
