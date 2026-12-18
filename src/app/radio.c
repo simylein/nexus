@@ -352,6 +352,10 @@ void *radio_thread(void *args) {
 			continue;
 		}
 
+		if (snr < 0) {
+			rssi += (int16_t)((snr - 2) / 4);
+		}
+
 		rx("id %02x%02x frame %hu kind %02x bytes %hhu rssi %hd snr %.2f sf %hhu power %hhu\n", rx_data[0], rx_data[1],
 			 (uint16_t)(rx_data[2] << 8) | (uint16_t)rx_data[3], rx_data[5], rx_data_len, rssi, snr / 4.0f,
 			 arg->radio->spreading_factor, ((rx_data[4] >> 4) & 0x0f) + 2);
