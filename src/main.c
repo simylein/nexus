@@ -27,8 +27,6 @@
 #include <time.h>
 #include <unistd.h>
 
-bool stopping = false;
-
 int server_sock;
 struct sockaddr_in server_addr;
 
@@ -36,7 +34,7 @@ void stop(int sig) {
 	signal(sig, SIG_DFL);
 	trace("received signal %d\n", sig);
 
-	stopping = true;
+	atomic_store_explicit(&thread_pool.stopping, true, memory_order_release);
 
 	if (close(server_sock) == -1) {
 		error("failed to close socket because %s\n", errno_str());
@@ -93,9 +91,9 @@ int main(int argc, char *argv[]) {
 	}
 
 	if (cmds != 0x00) {
-		uint8_t row[255];
-		uint8_t chunk[2048];
-		uint8_t table[16384];
+		uint8_t row[512];
+		uint8_t chunk[16384];
+		uint8_t table[65536];
 		octet_t db = {
 				.directory = database_directory,
 				.row = row,
@@ -137,6 +135,9 @@ int main(int argc, char *argv[]) {
 	if (queue.tasks == NULL) {
 		fatal("failed to allocate %zu bytes for tasks because %s\n", queue_size * sizeof(*queue.tasks), errno_str());
 		exit(1);
+	}
+	for (uint8_t index = 0; index < queue_size; index++) {
+		atomic_init(&queue.tasks[index].sequence, index);
 	}
 
 	trace("spawning scaler thread\n");
@@ -225,32 +226,50 @@ int main(int argc, char *argv[]) {
 
 	info("listening on %s:%d\n", inet_ntoa(server_addr.sin_addr), ntohs(server_addr.sin_port));
 
+	time_t scaled = 0;
 	while (true) {
-		pthread_mutex_lock(&queue.lock);
+		uint64_t tail = atomic_load_explicit(&queue.tail, memory_order_relaxed);
+		task_t *slot = &queue.tasks[tail % queue_size];
 
-		while (queue.size >= queue_size) {
-			warn("waiting for queue size %hhu to decrease\n", queue.size);
-			pthread_cond_wait(&queue.available, &queue.lock);
+		if (atomic_load_explicit(&slot->sequence, memory_order_acquire) != tail) {
+			pthread_mutex_lock(&queue.lock);
+			atomic_exchange_explicit(&queue.producer_wait, 1, memory_order_acq_rel);
+
+			while (atomic_load_explicit(&slot->sequence, memory_order_acquire) != tail) {
+				warn("waiting for queue slot to become available\n");
+				pthread_cond_wait(&queue.available, &queue.lock);
+			}
+
+			atomic_exchange_explicit(&queue.producer_wait, 0, memory_order_acq_rel);
+			pthread_mutex_unlock(&queue.lock);
 		}
 
-		pthread_mutex_unlock(&queue.lock);
+		time_t now = time(NULL);
 
-		pthread_mutex_lock(&thread_pool.lock);
+		uint8_t pool_load = atomic_load_explicit(&thread_pool.load, memory_order_relaxed);
+		uint8_t pool_size = atomic_load_explicit(&thread_pool.size, memory_order_relaxed);
 
-		if (thread_pool.load >= thread_pool.size) {
+		if (pool_load >= pool_size && pool_size < most_workers) {
+			pthread_mutex_lock(&thread_pool.lock);
 			pthread_cond_signal(&thread_pool.scale);
+			pthread_mutex_unlock(&thread_pool.lock);
+			scaled = now;
 		}
 
-		if (thread_pool.load <= thread_pool.size / 2 && thread_pool.size > least_workers) {
+		if (pool_load <= pool_size / 2 && pool_size > least_workers && now - scaled >= 2) {
+			pthread_mutex_lock(&thread_pool.lock);
 			pthread_cond_signal(&thread_pool.scale);
+			pthread_mutex_unlock(&thread_pool.lock);
+			scaled = now;
 		}
-
-		pthread_mutex_unlock(&thread_pool.lock);
 
 		struct sockaddr_in client_addr;
 		int client_sock = accept(server_sock, (struct sockaddr *)&client_addr, &(socklen_t){sizeof(client_addr)});
 
-		if (stopping == true) {
+		if (atomic_load_explicit(&thread_pool.stopping, memory_order_acquire) == true) {
+			pthread_mutex_lock(&queue.lock);
+			pthread_cond_broadcast(&queue.filled);
+			pthread_mutex_unlock(&queue.lock);
 			break;
 		}
 
@@ -259,24 +278,27 @@ int main(int argc, char *argv[]) {
 			continue;
 		}
 
-		pthread_mutex_lock(&queue.lock);
+		slot->client_sock = client_sock;
+		memcpy(&slot->client_addr, &client_addr, sizeof(client_addr));
+		uint8_t size = atomic_fetch_add_explicit(&queue.size, 1, memory_order_relaxed);
 
-		queue.tasks[queue.tail].client_sock = client_sock;
-		memcpy(&queue.tasks[queue.tail].client_addr, &client_addr, sizeof(client_addr));
-		queue.tail = (uint8_t)((queue.tail + 1) % queue_size);
-		queue.size++;
-		trace("main thread increased queue size to %hhu\n", queue.size);
+		atomic_store_explicit(&slot->sequence, tail + 1, memory_order_release);
+		atomic_store_explicit(&queue.tail, tail + 1, memory_order_relaxed);
 
-		pthread_cond_signal(&queue.filled);
-		pthread_mutex_unlock(&queue.lock);
+		if (atomic_fetch_add_explicit(&queue.consumer_wait, 0, memory_order_acq_rel) != 0) {
+			pthread_mutex_lock(&queue.lock);
+			pthread_cond_signal(&queue.filled);
+			pthread_mutex_unlock(&queue.lock);
+		}
+		trace("main thread increased queue size to %hhu\n", size + 1);
 	}
 
 	pthread_mutex_lock(&thread_pool.lock);
 
-	if (thread_pool.load > 0) {
+	if (atomic_load_explicit(&thread_pool.load, memory_order_acquire) > 0) {
 		info("waiting for %hhu threads...\n", thread_pool.load);
 	}
-	while (thread_pool.load > 0) {
+	while (atomic_load_explicit(&thread_pool.load, memory_order_acquire) > 0) {
 		trace("waiting for %hhu connections to close\n", thread_pool.load);
 		pthread_cond_wait(&thread_pool.available, &thread_pool.lock);
 	}
@@ -342,6 +364,8 @@ int main(int argc, char *argv[]) {
 	free(streams.ptr);
 	free(transmissions.ptr);
 
+	pthread_mutex_lock(&uplinks.lock);
+
 	if (uplinks.size > 0) {
 		info("waiting for %hu uplinks...\n", uplinks.size);
 	}
@@ -349,6 +373,8 @@ int main(int argc, char *argv[]) {
 		trace("waiting for %hu uplinks in queue\n", uplinks.size);
 		pthread_cond_wait(&uplinks.available, &uplinks.lock);
 	}
+
+	pthread_mutex_unlock(&uplinks.lock);
 
 	if (pthread_cancel(uplinks.worker.thread) == -1) {
 		error("failed to cancel uplink thread\n");
@@ -366,6 +392,8 @@ int main(int argc, char *argv[]) {
 	}
 	free(uplinks.worker.arg.hosts);
 
+	pthread_mutex_lock(&downlinks.lock);
+
 	if (downlinks.size > 0) {
 		info("waiting for %hu downlinks...\n", downlinks.size);
 	}
@@ -373,6 +401,8 @@ int main(int argc, char *argv[]) {
 		trace("waiting for %hu downlinks in queue\n", downlinks.size);
 		pthread_cond_wait(&downlinks.available, &downlinks.lock);
 	}
+
+	pthread_mutex_unlock(&downlinks.lock);
 
 	if (pthread_cancel(downlinks.worker.thread) == -1) {
 		error("failed to cancel downlink thread\n");

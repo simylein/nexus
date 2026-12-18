@@ -3,18 +3,22 @@
 #include "octet.h"
 #include <arpa/inet.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdint.h>
 
 typedef struct task_t {
+	atomic_uint_fast64_t sequence;
 	int client_sock;
 	struct sockaddr_in client_addr;
 } task_t;
 
 typedef struct queue_t {
 	task_t *tasks;
-	uint8_t head;
-	uint8_t tail;
-	uint8_t size;
+	atomic_uint_fast64_t head;
+	atomic_uint_fast64_t tail;
+	atomic_uint_fast8_t size;
+	atomic_uint_fast8_t producer_wait;
+	atomic_uint_fast8_t consumer_wait;
 	pthread_mutex_t lock;
 	pthread_cond_t filled;
 	pthread_cond_t available;
@@ -24,7 +28,6 @@ extern struct queue_t queue;
 
 typedef struct arg_t {
 	uint8_t id;
-	int state;
 	octet_t db;
 	char *database_buffer;
 	char *request_buffer;
@@ -39,11 +42,12 @@ typedef struct worker_t {
 typedef struct thread_pool_t {
 	pthread_t scaler;
 	worker_t *workers;
-	uint8_t size;
-	uint8_t load;
+	atomic_uint_fast8_t size;
+	atomic_uint_fast8_t load;
 	pthread_mutex_t lock;
 	pthread_cond_t scale;
 	pthread_cond_t available;
+	atomic_bool stopping;
 } thread_pool_t;
 
 extern struct thread_pool_t thread_pool;
